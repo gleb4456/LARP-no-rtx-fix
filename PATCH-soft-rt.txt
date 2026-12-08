@@ -1,0 +1,42 @@
+Патч софтверной трассировки
+===========================
+
+Файл: crates/larp-shader/src/emit/sites.rs
+
+Что делает слой: каждый шейдер игры, в котором есть обход BVH, он заменяет на
+аппаратный RayQuery (host ray query). На карте без DXR такие шейдеры не
+компилируются, и их проходы выбрасываются — отсюда плоская картинка.
+
+В слое УЖЕ есть софтверная эмуляция инструкции теста узла BVH
+(crates/larp-shader/src/emit/intersect.rs): она читает узлы дерева игры из её
+памяти и проверяет луч обычной арифметикой. Её используют программы, которых
+нет в таблице замен.
+
+Патч отключает замену для всех программ по переменной окружения LARP_SOFT_RT=1,
+и обход остаётся в переведённом шейдере:
+
+    pub(crate) fn plan(hash: u64, native: &crate::NativeProgram, p: &Program) -> Option<Result<Plan, String>> {
+        static SOFT: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        if *SOFT.get_or_init(|| std::env::var_os("LARP_SOFT_RT").is_some_and(|v| v != "0")) {
+            return None;
+        }
+        let entry = TABLE.iter().find(|e| e.hash == hash)?;
+        Some(check_all(entry, native, p))
+    }
+
+Сборка:
+    cd larp-src
+    cargo build --release -p larp
+    (при нехватке памяти: -j 2 и CARGO_PROFILE_RELEASE_DEBUG=0)
+
+Запуск — переменные в play.cmd:
+    LARP_ALLOW_NO_RT=1        разрешить старт без DXR (иначе слой выходит с кодом 78)
+    LARP_SOFT_RT=1            наш патч
+    LARP_SHADER_REPLACE=<пустая папка>   отключить штатные подмены: они собраны
+                                         с RayQuery и на карте без DXR падают
+
+Важно: после смены перевода кеш шейдеров недействителен — удали cache\shaders,
+чтобы шейдеры перевелись заново с обходами.
+
+Производительность: лучи считаются на шейдерных блоках. Меньше разрешение —
+меньше лучей. FSR performance даёт внутреннее 640x368 при выводе 1280x720.
