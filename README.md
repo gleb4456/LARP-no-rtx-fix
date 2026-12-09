@@ -1,5 +1,7 @@
 # LARP no-RTX patch — GTA VI on GPUs without hardware ray tracing
 
+DISCORD: https://discord.gg/wTxAbb9x4
+
 A portable **bandaid** build (larp-dilih 1.2.3 lineage) with a small patch that lets the
 game start and render a **lit picture instead of a black or white screen** on cards that
 have no DXR hardware: GTX 10/16, RX 5000/Vega, many integrated GPUs.
