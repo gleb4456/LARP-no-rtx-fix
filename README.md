@@ -3,7 +3,7 @@
 **Release v1.3 — 09.12.2026.** A portable **bandaid** build (larp-dilih 1.2.3 lineage, with
 cherry-picks from larpcity/larp v1.3.0) and a small patch that lets the game start and render
 a **lit picture instead of a black or white screen** on cards that have no DXR hardware:
-GTX16, many integrated GPUs.
+GTX 10/16, RX 5000/Vega, many integrated GPUs.
 
 > ## ⚠️ What this build does — and does not do
 >
