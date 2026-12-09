@@ -1,0 +1,31 @@
+GTA VI now runs on a GPU that has no ray tracing hardware. Here's the trick that made it happen.
+
+We've been poking at larp - the compatibility layer that runs the Xbox Series build of GTA VI on Windows. Every run on a non-RTX card (GTX 10/16, RX 5000, Vega, iGPUs) ended the same way: the game starts, and the world comes out flat - black interiors or a white wash. No lighting, no shadows, no GI.
+
+The reason is sneaky. GTA VI's shaders don't ask the GPU to "trace a ray". They contain their own BVH traversal loop plus a console instruction `image_bvh_intersect_ray` that tests one ray against one node. larp translates console GPU code to HLSL, and since Windows has no such instruction, it already ships a software emulation of the node test - it reads BVH nodes out of the title's memory and does four slab tests plus a watertight triangle test in plain arithmetic.
+
+But for speed, larp throws that walk away. For every shader in a substitution table it cuts the whole loop out and drops in one hardware inline `RayQuery` instead. Great on an RTX card. On a card without DXR, those shaders can't even compile, their dispatches are dropped - and the lighting passes simply never run.
+
+So the fix is one function:
+
+    fn plan(hash, native, p) -> Option<...> {
+        if soft_rt_enabled() { return None; }   // "this program is not listed"
+        ...
+    }
+
+Returning `None` means "not listed" - and not-listed programs are translated WITH their walk intact. The software node test does the rest. Two more switches: allow the device without DXR, and disable the stock replacement shaders (they're hand-written with RayQuery and can't run here).
+
+And it works. Real lighting, real shadows, real indirect light.
+
+Numbers on a GTX 1630 4 GB, 16 GB RAM:
+- 1280x720 output, FSR performance (640x368 internal)
+- 11-13 fps native, 21-26 fps displayed with MVFG frame generation
+- 3600-5000 draw calls per frame
+- VRAM pinned at 4 GB, which is the real bottleneck
+
+It's slow - one pixel of ray work costs two to three orders of magnitude more on shader cores than on RT hardware. But it's the actual renderer, not a fake light rig.
+
+Why it matters: the "you need RT hardware" wall turned out to be a speed trade-off, not a capability gate. The same approach should work for any title whose RT passes are software-emulatable.
+
+Source and patched build (GPL-3.0, no game files included):
+https://github.com/gleb4456/LARP-no-rtx-fix
