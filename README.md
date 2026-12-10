@@ -1,4 +1,4 @@
-# LARP-no-rtx — GTA VI (Xbox Series build) on Windows
+# LARP-no-rtx 
 
 **Two downloads, one project.** Pick the build for your card — the layer, the launcher and the
 settings are the same.
