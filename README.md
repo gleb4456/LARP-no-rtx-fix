@@ -1,4 +1,4 @@
-# LARP-no-rtx 
+# LARP-no-rtx | not supported
 
 **Two downloads, one project.** Pick the build for your card — the layer, the launcher and the
 settings are the same.
