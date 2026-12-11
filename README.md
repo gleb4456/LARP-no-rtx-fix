@@ -1,5 +1,7 @@
 # LARP-no-rtx | not supported
 
+# I’ll be back if someone donates for my DeepSeek subscription—I’m a fucking broke-ass, and I’ve only got 6,000 rubles ($72.48) left to last me until the end of the month.
+
 **Two downloads, one project.** Pick the build for your card — the layer, the launcher and the
 settings are the same.
 
