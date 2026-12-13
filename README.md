@@ -1,5 +1,7 @@
 # LARP-no-rtx | SUPPORTED!!!
 
+# Right now, the most stable version is 1.3.5 for GTX 16xx-series graphics cards. If your card doesn't support mesh shaders, it’s better to wait; I’m currently short on both time and money, so I’m focusing on fully squashing all bugs for the GTX 16xx versions first—I’ll get to the rest of you guys later.
+
 # Official statement. The AURA launcher stole all my work before I had even published my code for GTX graphics cards. I am very unhappy that they are using my old fork and passing it off as their own new development. Consequently, I am filing a complaint against them and returning to work on a new build, aimed at ensuring more stable and optimized performance for GTA 6.
 
 # please, support me https://www.donationalerts.com/r/gleb4456
